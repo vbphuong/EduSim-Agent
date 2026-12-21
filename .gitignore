@@ -39,3 +39,6 @@ dist/
 .DS_Store
 .idea/
 .vscode/
+
+# Large raw corpus (194MB base64 markdown & embedded repos)
+data/raw/
