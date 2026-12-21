@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "edusim-agent": {
+      "command": "/Users/macos/Documents/Self-project/EduSim-Agent/.venv/bin/python",
+      "args": ["-m", "mcp_server.server"],
+      "cwd": "/Users/macos/Documents/Self-project/EduSim-Agent"
+    }
+  }
+}
