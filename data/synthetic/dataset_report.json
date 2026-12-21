@@ -1,0 +1,59 @@
+{
+  "batch_files": 54,
+  "total_raw_samples": 1080,
+  "clean_samples": 1022,
+  "train_samples": 919,
+  "val_samples": 103,
+  "duplicates_dropped": 57,
+  "score_auto_fixed": 0,
+  "gap_auto_fixed": 4,
+  "parse_errors_count": 0,
+  "schema_errors_count": 0,
+  "consistency_issues_count": 1,
+  "by_quality_tier": {
+    "average": 309,
+    "excellent": 264,
+    "incorrect": 254,
+    "off_topic_or_injection": 195
+  },
+  "by_difficulty": {
+    "Junior": 298,
+    "Mid": 404,
+    "Senior": 320
+  },
+  "by_topic": {
+    "caching": 165,
+    "case_studies": 60,
+    "cloud_architecture": 46,
+    "databases_sharding": 235,
+    "design_patterns": 120,
+    "fundamentals": 60,
+    "load_balancing_networking": 178,
+    "message_queues_async": 98,
+    "security": 60
+  },
+  "by_scenario": {
+    "seed_caching_read_heavy_junior": 60,
+    "seed_cap_pacelc_tradeoffs_senior": 60,
+    "seed_case_uber_failover_senior": 60,
+    "seed_cloud_reliability_dr_senior": 46,
+    "seed_consistent_hashing_mid": 59,
+    "seed_db_replication_sharding_mid": 59,
+    "seed_distributed_transactions_senior": 56,
+    "seed_dns_cdn_static_junior": 58,
+    "seed_event_sourcing_cqrs_senior": 38,
+    "seed_fundamentals_scalability_junior": 60,
+    "seed_geohashing_nearby_mid": 46,
+    "seed_idempotent_payments_mid": 60,
+    "seed_load_balancer_api_gateway_mid": 60,
+    "seed_message_queue_async_junior": 60,
+    "seed_rate_limiter_circuit_breaker_mid": 60,
+    "seed_realtime_updates_mid": 60,
+    "seed_security_oauth_mtls_senior": 60,
+    "seed_sql_vs_nosql_indexes_junior": 60
+  },
+  "uncovered_scenarios_for_golden_eval": [],
+  "sample_errors": [
+    "batch_018.json[1] (seed_db_replication_sharding_mid_excellent_042): only 2 turns (<4)"
+  ]
+}
