@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
@@ -21,6 +22,11 @@ export function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
   const { user, logout } = useAuth();
+  const [imgError, setImgError] = useState(false);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [user?.avatar_url]);
 
   const handleLogout = () => {
     logout();
@@ -67,11 +73,13 @@ export function Navbar() {
           {user ? (
             <>
               <div className="hidden items-center gap-2 sm:flex">
-                {user.avatar_url ? (
+                {user.avatar_url && !imgError ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={user.avatar_url}
                     alt={user.display_name}
+                    referrerPolicy="no-referrer"
+                    onError={() => setImgError(true)}
                     className="h-7 w-7 rounded-full border border-line object-cover"
                   />
                 ) : (

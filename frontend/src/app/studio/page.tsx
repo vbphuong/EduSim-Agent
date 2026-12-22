@@ -1,18 +1,24 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useEffect, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { API_BASE, apiFetch, getStoredToken, ScenarioSummary } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import {
   AlertTriangle,
+  ArrowDown,
   Award,
   BookOpen,
+  Check,
   CheckCircle2,
+  Copy,
   Image as ImageIcon,
   Loader2,
+  PanelRightClose,
+  PanelRightOpen,
   Play,
   Send,
+  Sparkles,
   Terminal,
 } from "lucide-react";
 
@@ -43,8 +49,99 @@ interface RagChunk {
   images?: RagImageMeta[];
 }
 
-export default function StudioPage() {
+function renderInlineMarkdown(text: string): React.ReactNode[] {
+  const parts = text.split(/(`[^`]+`|\*\*[^*]+\*\*)/g);
+  return parts.map((part, idx) => {
+    if (part.startsWith("`") && part.endsWith("`") && part.length > 2) {
+      return (
+        <code
+          key={idx}
+          className="rounded bg-ink/[0.06] px-1.5 py-0.5 font-mono text-[12px] text-ink"
+        >
+          {part.slice(1, -1)}
+        </code>
+      );
+    }
+    if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
+      return (
+        <strong key={idx} className="font-semibold text-ink">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    return <span key={idx}>{part}</span>;
+  });
+}
+
+function FormattedMessage({ content }: { content: string }) {
+  const blocks = content.split(/(```[\s\S]*?```)/g);
+  return (
+    <div className="space-y-2.5 text-[14.5px] leading-relaxed">
+      {blocks.map((block, bIdx) => {
+        if (block.startsWith("```") && block.endsWith("```")) {
+          const inner = block.slice(3, -3).replace(/^\w*\n/, "");
+          return (
+            <pre
+              key={bIdx}
+              className="overflow-x-auto rounded-lg border border-line bg-ink/[0.04] p-3 font-mono text-xs leading-relaxed text-ink"
+            >
+              <code>{inner}</code>
+            </pre>
+          );
+        }
+        const lines = block.split("\n");
+        return (
+          <div key={bIdx} className="space-y-1.5">
+            {lines.map((line, lIdx) => {
+              const trimmed = line.trim();
+              if (!trimmed) return <div key={lIdx} className="h-1" />;
+              if (/^#{1,3}\s+/.test(trimmed)) {
+                return (
+                  <p key={lIdx} className="pt-1 font-semibold text-ink">
+                    {renderInlineMarkdown(trimmed.replace(/^#{1,3}\s+/, ""))}
+                  </p>
+                );
+              }
+              if (/^[-*•]\s+/.test(trimmed)) {
+                return (
+                  <div key={lIdx} className="flex gap-2 pl-1">
+                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent/70" />
+                    <p className="flex-1">
+                      {renderInlineMarkdown(trimmed.replace(/^[-*•]\s+/, ""))}
+                    </p>
+                  </div>
+                );
+              }
+              if (/^\d+\.\s+/.test(trimmed)) {
+                const match = trimmed.match(/^(\d+\.)\s+(.*)$/);
+                if (match) {
+                  return (
+                    <div key={lIdx} className="flex gap-2 pl-1">
+                      <span className="shrink-0 font-mono text-xs font-semibold text-muted pt-0.5">
+                        {match[1]}
+                      </span>
+                      <p className="flex-1">{renderInlineMarkdown(match[2])}</p>
+                    </div>
+                  );
+                }
+              }
+              return (
+                <p key={lIdx} className="whitespace-pre-wrap">
+                  {renderInlineMarkdown(line)}
+                </p>
+              );
+            })}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function StudioContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const resumeSessionId = searchParams.get("session_id");
   const { user, loading } = useAuth();
 
   const [scenarios, setScenarios] = useState<ScenarioSummary[]>([]);
@@ -68,12 +165,19 @@ export default function StudioPage() {
   const [drills, setDrills] = useState<any[]>([]);
 
   const [rightTab, setRightTab] = useState<"rubric" | "eval" | "mcp" | "rag">("rubric");
+  const [showSidePanel, setShowSidePanel] = useState(true);
+  const [showScrollBottom, setShowScrollBottom] = useState(false);
+  const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
   const [busyStart, setBusyStart] = useState(false);
+  const [busyResume, setBusyResume] = useState(false);
   const [busySend, setBusySend] = useState(false);
   const [busyEval, setBusyEval] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const chatScrollRef = useRef<HTMLDivElement | null>(null);
   const chatEndRef = useRef<HTMLDivElement | null>(null);
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const resumedRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (!loading && !user) {
@@ -94,8 +198,72 @@ export default function StudioPage() {
   }, [user, selectedScenarioId]);
 
   useEffect(() => {
-    chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    if (!user || !resumeSessionId || resumedRef.current === resumeSessionId) return;
+    resumedRef.current = resumeSessionId;
+    setBusyResume(true);
+    setError(null);
+    setLoadedImages({});
+    apiFetch(`/api/sessions/${resumeSessionId}`)
+      .then((res) => {
+        setSessionId(res.session_id);
+        setActiveScenario(res.scenario || null);
+        if (res.scenario?.scenario_id) {
+          setSelectedScenarioId(res.scenario.scenario_id);
+        }
+        const msgs = (res.messages || []).map((m: any) => ({
+          role: m.role,
+          content: m.content,
+        }));
+        setMessages(msgs);
+        setTurnCount(msgs.filter((m: ChatTurn) => m.role === "user").length);
+        setMaxTurns(6);
+        setMcpCalls(res.mcp_tool_calls || []);
+        setRagChunks(res.retrieved_context || []);
+        setEvaluation(res.evaluation || null);
+        setDrills(res.adaptive_drills || []);
+        setGuardrailNotice(false);
+        setRightTab(res.evaluation ? "eval" : "rubric");
+      })
+      .catch((err) => {
+        setError(err.message || "Failed to load session.");
+      })
+      .finally(() => {
+        setBusyResume(false);
+      });
+  }, [user, resumeSessionId]);
+
+  const scrollToBottom = (behavior: ScrollBehavior = "smooth") => {
+    chatEndRef.current?.scrollIntoView({ behavior });
+  };
+
+  useEffect(() => {
+    const el = chatScrollRef.current;
+    if (!el) return;
+    const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
+    if (distanceFromBottom < 140) {
+      scrollToBottom("smooth");
+    }
   }, [messages, busySend]);
+
+  useEffect(() => {
+    const ta = textareaRef.current;
+    if (!ta) return;
+    ta.style.height = "auto";
+    ta.style.height = `${Math.min(ta.scrollHeight, 180)}px`;
+  }, [input]);
+
+  const handleChatScroll = () => {
+    const el = chatScrollRef.current;
+    if (!el) return;
+    const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
+    setShowScrollBottom(distanceFromBottom > 180);
+  };
+
+  const handleCopyMessage = (idx: number, content: string) => {
+    navigator.clipboard?.writeText(content);
+    setCopiedIdx(idx);
+    setTimeout(() => setCopiedIdx(null), 1600);
+  };
 
   if (loading || !user) {
     return (
@@ -131,6 +299,8 @@ export default function StudioPage() {
       setTurnCount(res.turn_count || 0);
       setMaxTurns(res.max_turns || 6);
       setRightTab("rubric");
+      resumedRef.current = res.session_id;
+      router.replace(`/studio?session_id=${res.session_id}`);
     } catch (err: any) {
       setError(err.message || "Failed to start session.");
     } finally {
@@ -138,11 +308,13 @@ export default function StudioPage() {
     }
   };
 
-  const handleSend = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const submitMessage = async () => {
     if (!sessionId || !input.trim() || busySend) return;
     const text = input.trim();
     setInput("");
+    if (textareaRef.current) {
+      textareaRef.current.style.height = "auto";
+    }
     setError(null);
     setBusySend(true);
     setGuardrailNotice(false);
@@ -211,6 +383,18 @@ export default function StudioPage() {
     }
   };
 
+  const handleSend = (e: React.FormEvent) => {
+    e.preventDefault();
+    submitMessage();
+  };
+
+  const handleComposerKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      submitMessage();
+    }
+  };
+
   const handleEvaluate = async () => {
     if (!sessionId || busyEval) return;
     setBusyEval(true);
@@ -249,9 +433,9 @@ export default function StudioPage() {
     [];
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-[1600px] flex-col px-4 py-4 sm:px-6 lg:px-8">
       {/* Top Scenario Bar */}
-      <div className="mb-6 flex flex-col gap-3 rounded-lg border border-line bg-surface p-4 lg:flex-row lg:items-center lg:justify-between">
+      <div className="mb-4 flex flex-col gap-3 rounded-xl border border-line bg-surface p-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-1 flex-wrap items-center gap-3">
           <select
             value={filterDiff}
@@ -314,13 +498,21 @@ export default function StudioPage() {
         </div>
       )}
 
-      {/* Main 2-Column Workspace */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      {/* Main Workspace */}
+      <div
+        className={`grid flex-1 grid-cols-1 gap-4 ${
+          showSidePanel ? "lg:grid-cols-12" : "lg:grid-cols-1"
+        }`}
+      >
         {/* Left: Chat Simulation */}
-        <div className="flex h-[680px] flex-col rounded-lg border border-line bg-surface lg:col-span-7">
+        <div
+          className={`relative flex h-[calc(100vh-11.5rem)] min-h-[540px] flex-col rounded-xl border border-line bg-surface ${
+            showSidePanel ? "lg:col-span-7 xl:col-span-8" : "w-full"
+          }`}
+        >
           <div className="flex items-center justify-between border-b border-line px-4 py-3">
-            <div>
-              <h2 className="text-sm font-semibold text-ink">
+            <div className="min-w-0">
+              <h2 className="truncate text-sm font-semibold text-ink">
                 {activeScenario?.title || "Simulation Chat"}
               </h2>
               <p className="font-mono text-[11px] text-muted">
@@ -329,84 +521,178 @@ export default function StudioPage() {
                   : "Select a scenario above and start your interview"}
               </p>
             </div>
-            {guardrailNotice && (
-              <span className="inline-flex items-center gap-1 rounded border border-amber-300 bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-warn">
-                <AlertTriangle className="h-3 w-3" />
-                Guardrail Triggered
-              </span>
-            )}
-          </div>
-
-          <div className="flex-1 space-y-4 overflow-y-auto p-4">
-            {!sessionId ? (
-              <div className="flex h-full flex-col items-center justify-center text-center text-muted">
-                <Terminal className="h-8 w-8 text-line" />
-                <p className="mt-3 text-sm font-medium text-ink">Ready when you are</p>
-                <p className="mt-1 max-w-sm text-xs">
-                  Pick a Junior, Mid, or Senior System Design scenario and click{" "}
-                  <strong>Start Interview</strong>. The Content Agent will load the rubric and
-                  context through EduSim MCP Server.
-                </p>
-              </div>
-            ) : (
-              messages.map((m, idx) => (
-                <div
-                  key={idx}
-                  className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}
-                >
-                  <div
-                    className={`max-w-[85%] rounded-lg px-4 py-2.5 text-sm leading-relaxed ${
-                      m.role === "user"
-                        ? "bg-accent text-white"
-                        : "border border-line bg-canvas text-ink"
-                    }`}
-                  >
-                    <p className="mb-1 font-mono text-[10px] uppercase tracking-wider opacity-70">
-                      {m.role === "user" ? "Candidate" : "Interviewer"}
-                    </p>
-                    <p className="whitespace-pre-wrap">
-                      {m.content || (busySend ? "..." : "")}
-                    </p>
-                  </div>
-                </div>
-              ))
-            )}
-            <div ref={chatEndRef} />
-          </div>
-
-          <form onSubmit={handleSend} className="border-t border-line p-3">
-            <div className="flex gap-2">
-              <input
-                disabled={!sessionId || busySend || Boolean(evaluation)}
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                placeholder={
-                  !sessionId
-                    ? "Start an interview first..."
-                    : evaluation
-                    ? "Session completed. Start a new session to practice again."
-                    : "Explain your architecture, trade-offs, and failure handling..."
-                }
-                className="flex-1 rounded-md border border-line bg-canvas px-3 py-2 text-sm text-ink outline-none focus:border-accent disabled:opacity-60"
-              />
+            <div className="flex items-center gap-2">
+              {guardrailNotice && (
+                <span className="inline-flex items-center gap-1 rounded border border-amber-300 bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-warn">
+                  <AlertTriangle className="h-3 w-3" />
+                  Guardrail Triggered
+                </span>
+              )}
               <button
-                type="submit"
-                disabled={!sessionId || busySend || !input.trim() || Boolean(evaluation)}
-                className="inline-flex items-center gap-1.5 rounded-md bg-ink px-4 py-2 text-sm font-medium text-white hover:bg-ink/90 disabled:opacity-40"
+                type="button"
+                onClick={() => setShowSidePanel((prev) => !prev)}
+                title={showSidePanel ? "Expand chat (hide panel)" : "Show rubric & tools panel"}
+                className="inline-flex items-center gap-1.5 rounded-md border border-line bg-canvas px-2.5 py-1.5 text-xs font-medium text-muted transition-colors hover:border-ink/30 hover:text-ink"
               >
-                {busySend ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
+                {showSidePanel ? (
+                  <>
+                    <PanelRightClose className="h-3.5 w-3.5" />
+                    <span className="hidden sm:inline">Expand</span>
+                  </>
                 ) : (
-                  <Send className="h-4 w-4" />
+                  <>
+                    <PanelRightOpen className="h-3.5 w-3.5" />
+                    <span className="hidden sm:inline">Panel</span>
+                  </>
                 )}
-                Send
               </button>
+            </div>
+          </div>
+
+          <div
+            ref={chatScrollRef}
+            onScroll={handleChatScroll}
+            className="flex-1 overflow-y-auto px-4 py-6 sm:px-6"
+          >
+            <div className={`mx-auto space-y-6 ${showSidePanel ? "max-w-3xl" : "max-w-4xl"}`}>
+              {busyResume ? (
+                <div className="flex min-h-[380px] flex-col items-center justify-center text-center text-muted">
+                  <Loader2 className="h-6 w-6 animate-spin text-accent" />
+                  <p className="mt-2 text-xs">Loading interview session...</p>
+                </div>
+              ) : !sessionId ? (
+                <div className="flex min-h-[380px] flex-col items-center justify-center text-center text-muted">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-line bg-canvas text-accent">
+                    <Sparkles className="h-6 w-6" />
+                  </div>
+                  <p className="mt-4 text-base font-semibold text-ink">Ready when you are</p>
+                  <p className="mt-1.5 max-w-md text-sm leading-relaxed text-muted">
+                    Pick a Junior, Mid, or Senior System Design scenario and click{" "}
+                    <strong className="text-ink">Start Interview</strong>. The Content Agent loads
+                    the rubric and reference context via EduSim MCP Server.
+                  </p>
+                </div>
+              ) : (
+                messages.map((m, idx) => {
+                  const isUser = m.role === "user";
+                  const isLastEmpty =
+                    !isUser && !m.content && idx === messages.length - 1 && busySend;
+                  return (
+                    <div
+                      key={idx}
+                      className={`group flex gap-3 ${isUser ? "justify-end" : "justify-start"}`}
+                    >
+                      {!isUser && (
+                        <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-line bg-canvas text-accent">
+                          <Terminal className="h-4 w-4" />
+                        </div>
+                      )}
+
+                      <div className={isUser ? "max-w-[80%]" : "min-w-0 flex-1"}>
+                        <div
+                          className={
+                            isUser
+                              ? "rounded-2xl rounded-tr-sm bg-accent px-4 py-3 text-[14.5px] leading-relaxed text-white shadow-sm"
+                              : "pt-0.5 text-ink"
+                          }
+                        >
+                          {isLastEmpty ? (
+                            <div className="flex items-center gap-1.5 py-2">
+                              <span className="h-2 w-2 animate-pulse rounded-full bg-accent/60" />
+                              <span className="h-2 w-2 animate-pulse rounded-full bg-accent/60 [animation-delay:150ms]" />
+                              <span className="h-2 w-2 animate-pulse rounded-full bg-accent/60 [animation-delay:300ms]" />
+                            </div>
+                          ) : isUser ? (
+                            <p className="whitespace-pre-wrap">{m.content}</p>
+                          ) : (
+                            <FormattedMessage content={m.content} />
+                          )}
+                        </div>
+
+                        {!isUser && m.content && (
+                          <div className="mt-1.5 flex items-center gap-2 opacity-0 transition-opacity group-hover:opacity-100">
+                            <button
+                              type="button"
+                              onClick={() => handleCopyMessage(idx, m.content)}
+                              className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] text-muted hover:bg-canvas hover:text-ink"
+                            >
+                              {copiedIdx === idx ? (
+                                <>
+                                  <Check className="h-3 w-3 text-pass" />
+                                  Copied
+                                </>
+                              ) : (
+                                <>
+                                  <Copy className="h-3 w-3" />
+                                  Copy
+                                </>
+                              )}
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+              <div ref={chatEndRef} />
+            </div>
+          </div>
+
+          {showScrollBottom && (
+            <button
+              type="button"
+              onClick={() => scrollToBottom("smooth")}
+              title="Scroll to latest message"
+              className="absolute bottom-28 left-1/2 z-10 -translate-x-1/2 rounded-full border border-line bg-surface p-2 text-ink shadow-md transition-colors hover:bg-canvas"
+            >
+              <ArrowDown className="h-4 w-4" />
+            </button>
+          )}
+
+          {/* Modern Composer */}
+          <form onSubmit={handleSend} className="border-t border-line/60 bg-surface px-4 pb-3 pt-3 sm:px-6">
+            <div className={`mx-auto ${showSidePanel ? "max-w-3xl" : "max-w-4xl"}`}>
+              <div className="flex items-end gap-2 rounded-2xl border border-line bg-canvas px-3 py-2 shadow-sm transition-colors focus-within:border-accent/60 focus-within:bg-surface">
+                <textarea
+                  ref={textareaRef}
+                  rows={1}
+                  disabled={!sessionId || busySend || Boolean(evaluation)}
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  onKeyDown={handleComposerKeyDown}
+                  placeholder={
+                    !sessionId
+                      ? "Start an interview first..."
+                      : evaluation
+                      ? "Session completed. Start a new session to practice again."
+                      : "Explain your architecture, trade-offs, and failure handling..."
+                  }
+                  className="max-h-[180px] min-h-[28px] flex-1 resize-none bg-transparent py-1 text-[14.5px] leading-relaxed text-ink outline-none placeholder:text-muted/80 disabled:opacity-60"
+                />
+                <button
+                  type="submit"
+                  disabled={!sessionId || busySend || !input.trim() || Boolean(evaluation)}
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent text-white transition-colors hover:bg-accent-hover disabled:bg-ink/15 disabled:text-muted"
+                  title="Send message"
+                >
+                  {busySend ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Send className="h-4 w-4" />
+                  )}
+                </button>
+              </div>
+              <p className="mt-1.5 text-center text-[11px] text-muted">
+                Enter to send · Shift + Enter for new line
+              </p>
             </div>
           </form>
         </div>
 
         {/* Right: Rubric / Evaluation / MCP Trace / RAG Context */}
-        <div className="flex h-[680px] flex-col rounded-lg border border-line bg-surface lg:col-span-5">
+        {showSidePanel && (
+          <div className="flex h-[calc(100vh-11.5rem)] min-h-[540px] flex-col rounded-xl border border-line bg-surface lg:col-span-5 xl:col-span-4">
           <div className="grid grid-cols-4 border-b border-line text-xs font-medium">
             {[
               { id: "rubric", label: "Rubric", icon: BookOpen },
@@ -600,8 +886,23 @@ export default function StudioPage() {
               </div>
             )}
           </div>
-        </div>
+          </div>
+        )}
       </div>
     </div>
+  );
+}
+
+export default function StudioPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-[60vh] items-center justify-center">
+          <Loader2 className="h-6 w-6 animate-spin text-accent" />
+        </div>
+      }
+    >
+      <StudioContent />
+    </Suspense>
   );
 }

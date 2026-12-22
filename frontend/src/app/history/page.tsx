@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { apiFetch } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
-import { Loader2 } from "lucide-react";
+import { ArrowRight, Loader2 } from "lucide-react";
 
 interface SessionItem {
   session_id: string;
@@ -75,7 +75,11 @@ export default function HistoryPage() {
       ) : (
         <div className="mt-6 space-y-4">
           {sessions.map((s) => (
-            <div key={s.session_id} className="rounded-lg border border-line bg-surface p-5">
+            <Link
+              key={s.session_id}
+              href={`/studio?session_id=${s.session_id}`}
+              className="block rounded-lg border border-line bg-surface p-5 transition-colors hover:border-accent/50 hover:bg-canvas/50"
+            >
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-2">
@@ -110,7 +114,7 @@ export default function HistoryPage() {
                     </div>
                   )}
                 </div>
-                <div className="text-right">
+                <div className="flex flex-col items-end text-right">
                   <p className="font-mono text-2xl font-semibold text-ink">
                     {s.overall_score !== null ? `${s.overall_score.toFixed(2)} / 5` : "—"}
                   </p>
@@ -119,9 +123,13 @@ export default function HistoryPage() {
                       {new Date(s.started_at).toLocaleDateString()}
                     </p>
                   )}
+                  <span className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-accent">
+                    {s.status === "completed" ? "View report" : "Continue interview"}
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </span>
                 </div>
               </div>
-            </div>
+            </Link>
           ))}
         </div>
       )}
