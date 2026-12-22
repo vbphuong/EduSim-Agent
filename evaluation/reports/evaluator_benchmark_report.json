@@ -1,0 +1,24 @@
+{
+  "dataset": "data/golden_eval/evaluator_eval.jsonl",
+  "benchmarks": [
+    {
+      "model": "gpt-4o-mini",
+      "n_total": 60,
+      "n_valid_json": 60,
+      "json_valid_rate": 1.0,
+      "exact_criteria_rate": 1.0,
+      "mae": 0.5892,
+      "rmse": 0.7862,
+      "within_0_5_rate": 0.4833,
+      "pearson_r": 0.8831,
+      "mae_by_tier": {
+        "average": 0.5367,
+        "excellent": 0.73,
+        "incorrect": 0.18,
+        "off_topic_or_injection": 0.91
+      },
+      "avg_latency_ms": 4077.1,
+      "est_cost_usd": 0.02
+    }
+  ]
+}

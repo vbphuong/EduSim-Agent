@@ -1,0 +1,489 @@
+{
+  "dataset": "data/golden_eval/rag_eval.jsonl",
+  "top_k": 5,
+  "modes": {
+    "vector_only": {
+      "n": 30,
+      "hit_at_1": 0.8333,
+      "hit_at_3": 0.9333,
+      "hit_at_5": 0.9667,
+      "mrr": 0.8861,
+      "avg_latency_ms": 491.1,
+      "p95_latency_ms": 525.2
+    },
+    "fts_only": {
+      "n": 30,
+      "hit_at_1": 0.2333,
+      "hit_at_3": 0.2333,
+      "hit_at_5": 0.2333,
+      "mrr": 0.2333,
+      "avg_latency_ms": 15.3,
+      "p95_latency_ms": 16.7
+    },
+    "hybrid_rrf": {
+      "n": 30,
+      "hit_at_1": 0.8333,
+      "hit_at_3": 0.9333,
+      "hit_at_5": 0.9667,
+      "mrr": 0.8861,
+      "avg_latency_ms": 419.1,
+      "p95_latency_ms": 513.8
+    }
+  },
+  "ragas_llm_judge": {
+    "avg_faithfulness": 0.9933,
+    "avg_context_recall": 0.9867
+  },
+  "items": [
+    {
+      "eval_id": "rag_001",
+      "topic": "security",
+      "expected_source": "security/aws_foundations_iam.md",
+      "ranks": {
+        "vector": 3,
+        "fts": null,
+        "hybrid": 3
+      },
+      "judge": {
+        "faithfulness": 1.0,
+        "context_recall": 1.0,
+        "reason": "The retrieved contexts accurately reflect the core capabilities of IAM as described in the ground truth answer, including protecting privileged accounts, centralizing identity, enforcing least privilege, establishing data perimeters, and tuning permissions."
+      }
+    },
+    {
+      "eval_id": "rag_002",
+      "topic": "security",
+      "expected_source": "security/aws_shared_responsibility.md",
+      "ranks": {
+        "vector": 4,
+        "fts": null,
+        "hybrid": 4
+      },
+      "judge": {
+        "faithfulness": 1.0,
+        "context_recall": 1.0,
+        "reason": "The retrieved contexts accurately reflect the division of security responsibilities between AWS and the customer as described in the ground truth answer, without any contradictions."
+      }
+    },
+    {
+      "eval_id": "rag_003",
+      "topic": "security",
+      "expected_source": "security/primer_security.md",
+      "ranks": {
+        "vector": 1,
+        "fts": 1,
+        "hybrid": 1
+      },
+      "judge": {
+        "faithfulness": 1.0,
+        "context_recall": 1.0,
+        "reason": "The retrieved contexts accurately support the ground truth answer by mentioning both encryption of data in transit and at rest, as well as the need to sanitize user inputs to prevent XSS and SQL injection, thus providing complete alignment with the key facts."
+      }
+    },
+    {
+      "eval_id": "rag_004",
+      "topic": "load_balancing_networking",
+      "expected_source": "load_balancing_networking/kps_service_discovery.md",
+      "ranks": {
+        "vector": 1,
+        "fts": 1,
+        "hybrid": 1
+      },
+      "judge": {
+        "faithfulness": 1.0,
+        "context_recall": 1.0,
+        "reason": "The retrieved contexts accurately describe service discovery and its implementation using Service Discovery Protocol (SDP), fully supporting the ground truth answer without any contradictions."
+      }
+    },
+    {
+      "eval_id": "rag_005",
+      "topic": "load_balancing_networking",
+      "expected_source": "load_balancing_networking/kps_proxy.md",
+      "ranks": {
+        "vector": 1,
+        "fts": null,
+        "hybrid": 1
+      },
+      "judge": {
+        "faithfulness": 1.0,
+        "context_recall": 1.0,
+        "reason": "The retrieved contexts accurately describe the operation of a forward proxy as a middleman for client requests, including its ability to block access to specific content, which aligns perfectly with the ground truth answer."
+      }
+    },
+    {
+      "eval_id": "rag_006",
+      "topic": "load_balancing_networking",
+      "expected_source": "load_balancing_networking/primer_reverse_proxy_web_server.md",
+      "ranks": {
+        "vector": 1,
+        "fts": null,
+        "hybrid": 1
+      },
+      "judge": {
+        "faithfulness": 1.0,
+        "context_recall": 1.0,
+        "reason": "The retrieved contexts accurately reflect the key points of the ground truth answer, including the role of a reverse proxy in centralizing services, enhancing security by hiding backend details, blacklisting IPs, and limiting connections."
+      }
+    },
+    {
+      "eval_id": "rag_007",
+      "topic": "message_queues_async",
+      "expected_source": "message_queues_async/kps_publish_subscribe.md",
+      "ranks": {
+        "vector": 1,
+        "fts": null,
+        "hybrid": 1
+      },
+      "judge": {
+        "faithfulness": 1.0,
+        "context_recall": 1.0,
+        "reason": "The retrieved contexts accurately describe the publish-subscribe model and its differences from point-to-point messaging, fully supporting the ground truth answer without contradictions."
+      }
+    },
+    {
+      "eval_id": "rag_008",
+      "topic": "message_queues_async",
+      "expected_source": "message_queues_async/kps_event_driven_architecture_eda.md",
+      "ranks": {
+        "vector": 1,
+        "fts": 1,
+        "hybrid": 1
+      },
+      "judge": {
+        "faithfulness": 1.0,
+        "context_recall": 1.0,
+        "reason": "The retrieved contexts accurately list all the common architectural patterns mentioned in the ground truth answer without any contradictions."
+      }
+    },
+    {
+      "eval_id": "rag_009",
+      "topic": "message_queues_async",
+      "expected_source": "message_queues_async/kps_message_brokers.md",
+      "ranks": {
+        "vector": 1,
+        "fts": null,
+        "hybrid": 1
+      },
+      "judge": {
+        "faithfulness": 1.0,
+        "context_recall": 1.0,
+        "reason": "The retrieved contexts accurately describe the role of a message broker in translating messages between protocols, validating, storing, routing, and delivering messages across different languages and platforms, which aligns perfectly with the ground truth answer."
+      }
+    },
+    {
+      "eval_id": "rag_010",
+      "topic": "design_patterns",
+      "expected_source": "design_patterns/kps_monoliths_and_microservices.md",
+      "ranks": {
+        "vector": 1,
+        "fts": null,
+        "hybrid": 1
+      },
+      "judge": {
+        "faithfulness": 1.0,
+        "context_recall": 1.0,
+        "reason": "The retrieved contexts accurately describe the Modular Monolith architecture and its benefits, fully supporting the ground truth answer without any contradictions."
+      }
+    },
+    {
+      "eval_id": "rag_011",
+      "topic": "design_patterns",
+      "expected_source": "design_patterns/primer_availability_patterns.md",
+      "ranks": {
+        "vector": 1,
+        "fts": null,
+        "hybrid": 1
+      },
+      "judge": {
+        "faithfulness": 1.0,
+        "context_recall": 1.0,
+        "reason": "The retrieved contexts accurately reflect the key facts from the ground truth answer regarding how active-passive failover works and the factors determining downtime."
+      }
+    },
+    {
+      "eval_id": "rag_012",
+      "topic": "design_patterns",
+      "expected_source": "design_patterns/primer_consistency_patterns.md",
+      "ranks": {
+        "vector": 1,
+        "fts": null,
+        "hybrid": 1
+      },
+      "judge": {
+        "faithfulness": 1.0,
+        "context_recall": 1.0,
+        "reason": "The retrieved contexts accurately explain the role of consistency patterns in synchronizing data replicas and reference the CAP theorem, fully supporting the ground truth answer."
+      }
+    },
+    {
+      "eval_id": "rag_013",
+      "topic": "cloud_architecture",
+      "expected_source": "cloud_architecture/aws_foundations_observability.md",
+      "ranks": {
+        "vector": 1,
+        "fts": null,
+        "hybrid": 1
+      },
+      "judge": {
+        "faithfulness": 1.0,
+        "context_recall": 1.0,
+        "reason": "The retrieved contexts accurately reflect the key points from the ground truth answer, emphasizing the need for standardization and centralization of observability in a multi-account, multi-Region cloud environment."
+      }
+    },
+    {
+      "eval_id": "rag_014",
+      "topic": "cloud_architecture",
+      "expected_source": "cloud_architecture/aws_foundations_multi_account.md",
+      "ranks": {
+        "vector": 1,
+        "fts": null,
+        "hybrid": 1
+      },
+      "judge": {
+        "faithfulness": 1.0,
+        "context_recall": 1.0,
+        "reason": "The retrieved contexts accurately reflect the key points of the ground truth answer, emphasizing the isolation boundaries, security posture, policy application, and cost mapping associated with a multi-account structure."
+      }
+    },
+    {
+      "eval_id": "rag_015",
+      "topic": "cloud_architecture",
+      "expected_source": "cloud_architecture/aws_pillar_operational_excellence.md",
+      "ranks": {
+        "vector": 1,
+        "fts": 1,
+        "hybrid": 1
+      },
+      "judge": {
+        "faithfulness": 1.0,
+        "context_recall": 1.0,
+        "reason": "The retrieved contexts accurately reflect the ground truth answer, providing a comprehensive explanation of operational excellence that aligns perfectly with the stated goal."
+      }
+    },
+    {
+      "eval_id": "rag_016",
+      "topic": "caching",
+      "expected_source": "caching/primer_cache.md",
+      "ranks": {
+        "vector": 1,
+        "fts": null,
+        "hybrid": 1
+      },
+      "judge": {
+        "faithfulness": 1.0,
+        "context_recall": 1.0,
+        "reason": "The retrieved contexts accurately reflect the key points from the ground truth answer, including how caching improves performance, reduces load, and handles skewed access."
+      }
+    },
+    {
+      "eval_id": "rag_017",
+      "topic": "caching",
+      "expected_source": "caching/kps_consistent_hashing.md",
+      "ranks": {
+        "vector": 1,
+        "fts": null,
+        "hybrid": 1
+      },
+      "judge": {
+        "faithfulness": 1.0,
+        "context_recall": 1.0,
+        "reason": "The retrieved contexts accurately describe the traditional modulo-based hashing method for routing partition keys to nodes, matching the ground truth answer without any contradictions."
+      }
+    },
+    {
+      "eval_id": "rag_018",
+      "topic": "databases_sharding",
+      "expected_source": "databases_sharding/kps_nosql_databases.md",
+      "ranks": {
+        "vector": 2,
+        "fts": null,
+        "hybrid": 2
+      },
+      "judge": {
+        "faithfulness": 1.0,
+        "context_recall": 1.0,
+        "reason": "The retrieved contexts accurately describe the differences between NoSQL and relational databases regarding schema and consistency models, fully supporting the ground truth answer."
+      }
+    },
+    {
+      "eval_id": "rag_019",
+      "topic": "databases_sharding",
+      "expected_source": "databases_sharding/kps_sql_databases.md",
+      "ranks": {
+        "vector": 1,
+        "fts": null,
+        "hybrid": 1
+      },
+      "judge": {
+        "faithfulness": 1.0,
+        "context_recall": 1.0,
+        "reason": "The retrieved contexts accurately describe the structure of data in a SQL database, including the organization into tables, columns, and rows, and they do not contradict the ground truth answer."
+      }
+    },
+    {
+      "eval_id": "rag_020",
+      "topic": "databases_sharding",
+      "expected_source": "databases_sharding/primer_database.md",
+      "ranks": {
+        "vector": null,
+        "fts": null,
+        "hybrid": null
+      },
+      "judge": {
+        "faithfulness": 1.0,
+        "context_recall": 1.0,
+        "reason": "The retrieved contexts accurately describe the ACID properties of Atomicity, Consistency, and Isolation, directly supporting the ground truth answer without any contradictions."
+      }
+    },
+    {
+      "eval_id": "rag_021",
+      "topic": "load_balancing_networking",
+      "expected_source": "load_balancing_networking/kps_tcp_and_udp.md",
+      "ranks": {
+        "vector": 1,
+        "fts": null,
+        "hybrid": 1
+      },
+      "judge": {
+        "faithfulness": 1.0,
+        "context_recall": 1.0,
+        "reason": "The retrieved contexts accurately describe UDP as a connectionless protocol preferred for real-time communications due to its lower latency, aligning perfectly with the ground truth answer."
+      }
+    },
+    {
+      "eval_id": "rag_022",
+      "topic": "load_balancing_networking",
+      "expected_source": "load_balancing_networking/primer_domain_name_system.md",
+      "ranks": {
+        "vector": 2,
+        "fts": 1,
+        "hybrid": 1
+      },
+      "judge": {
+        "faithfulness": 1.0,
+        "context_recall": 1.0,
+        "reason": "The retrieved contexts accurately reflect the hierarchical nature of DNS, the caching mechanism, and the reasons for staleness, fully supporting the ground truth answer."
+      }
+    },
+    {
+      "eval_id": "rag_023",
+      "topic": "load_balancing_networking",
+      "expected_source": "load_balancing_networking/kps_rest_graphql_grpc.md",
+      "ranks": {
+        "vector": 1,
+        "fts": 1,
+        "hybrid": 1
+      },
+      "judge": {
+        "faithfulness": 1.0,
+        "context_recall": 1.0,
+        "reason": "The retrieved contexts accurately define an API and include all key facts from the ground truth answer without any contradictions."
+      }
+    },
+    {
+      "eval_id": "rag_024",
+      "topic": "fundamentals",
+      "expected_source": "fundamentals/kps_availability.md",
+      "ranks": {
+        "vector": 1,
+        "fts": null,
+        "hybrid": 1
+      },
+      "judge": {
+        "faithfulness": 1.0,
+        "context_recall": 1.0,
+        "reason": "The retrieved contexts accurately reflect the ground truth answer, providing the formula for availability and explaining the 'nines' notation without any contradictions."
+      }
+    },
+    {
+      "eval_id": "rag_025",
+      "topic": "fundamentals",
+      "expected_source": "fundamentals/kps_scalability.md",
+      "ranks": {
+        "vector": 1,
+        "fts": null,
+        "hybrid": 2
+      },
+      "judge": {
+        "faithfulness": 1.0,
+        "context_recall": 1.0,
+        "reason": "The retrieved contexts accurately define scalability in a distributed system and align perfectly with the ground truth answer."
+      }
+    },
+    {
+      "eval_id": "rag_026",
+      "topic": "cloud_architecture",
+      "expected_source": "cloud_architecture/aws_pillar_cost_optimization.md",
+      "ranks": {
+        "vector": 1,
+        "fts": null,
+        "hybrid": 1
+      },
+      "judge": {
+        "faithfulness": 1.0,
+        "context_recall": 1.0,
+        "reason": "The retrieved contexts accurately reflect the definition of a cost-optimized workload as described in the ground truth answer, including all key aspects such as delivering business outcomes at the lowest price while meeting various requirements."
+      }
+    },
+    {
+      "eval_id": "rag_027",
+      "topic": "cloud_architecture",
+      "expected_source": "cloud_architecture/aws_pillar_performance_efficiency.md",
+      "ranks": {
+        "vector": 1,
+        "fts": null,
+        "hybrid": 1
+      },
+      "judge": {
+        "faithfulness": 0.8,
+        "context_recall": 0.6,
+        "reason": "The retrieved contexts mention performance monitoring and networking, but do not explicitly cover all key areas from the ground truth answer, such as scaling compute and hardware accelerators or purpose-built data stores."
+      }
+    },
+    {
+      "eval_id": "rag_028",
+      "topic": "security",
+      "expected_source": "security/kps_oauth_2_0_and_openid_connect_oidc.md",
+      "ranks": {
+        "vector": 1,
+        "fts": null,
+        "hybrid": 1
+      },
+      "judge": {
+        "faithfulness": 1.0,
+        "context_recall": 1.0,
+        "reason": "The retrieved contexts accurately describe all four core entities of the OAuth 2.0 protocol as stated in the ground truth answer, without any contradictions."
+      }
+    },
+    {
+      "eval_id": "rag_029",
+      "topic": "security",
+      "expected_source": "security/kps_ssl_tls_mtls.md",
+      "ranks": {
+        "vector": 1,
+        "fts": 1,
+        "hybrid": 1
+      },
+      "judge": {
+        "faithfulness": 1.0,
+        "context_recall": 1.0,
+        "reason": "The retrieved contexts accurately describe TLS, its purpose, and its evolution from SSL, fully supporting the ground truth answer without any contradictions."
+      }
+    },
+    {
+      "eval_id": "rag_030",
+      "topic": "message_queues_async",
+      "expected_source": "message_queues_async/kps_message_queues.md",
+      "ranks": {
+        "vector": 1,
+        "fts": null,
+        "hybrid": 1
+      },
+      "judge": {
+        "faithfulness": 1.0,
+        "context_recall": 1.0,
+        "reason": "All key advantages of message queues mentioned in the ground truth are explicitly supported by the retrieved contexts without any contradictions."
+      }
+    }
+  ]
+}
