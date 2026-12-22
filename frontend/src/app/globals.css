@@ -1,0 +1,28 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-canvas: #fafaf7;
+  --color-surface: #ffffff;
+  --color-ink: #111318;
+  --color-muted: #555b66;
+  --color-line: #e4e4de;
+  --color-accent: #1e40af;
+  --color-accent-hover: #1d4ed8;
+  --color-pass: #0f766e;
+  --color-warn: #b45309;
+}
+
+html,
+body {
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: rgba(30, 64, 175, 0.14);
+  color: var(--color-ink);
+}

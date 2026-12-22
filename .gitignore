@@ -45,3 +45,12 @@ dist/
 
 # Large raw corpus (194MB base64 markdown & embedded repos)
 data/raw/
+data/contact_messages/
+
+# Trained model weights & archives (>100MB, host on HuggingFace Hub)
+artifacts/
+
+# Syncthing & Frontend build artifacts
+.stfolder/
+frontend/node_modules/
+frontend/.next/

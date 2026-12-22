@@ -11,3 +11,9 @@ langgraph
 langchain-core
 langchain-openai
 langchain-mcp-adapters
+fastapi
+uvicorn[standard]
+pyjwt
+google-auth
+pytest
+httpx

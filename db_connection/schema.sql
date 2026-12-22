@@ -1,10 +1,17 @@
 -- 1. Bật extension pgvector
 CREATE EXTENSION IF NOT EXISTS vector;
 
--- 2. Bảng người dùng
+-- 2. Bảng người dùng (supports local email/password and Google OAuth sign-in)
 CREATE TABLE users (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     username VARCHAR(100) UNIQUE NOT NULL,
+    email VARCHAR(255) UNIQUE,
+    display_name VARCHAR(150),
+    password_hash TEXT,
+    auth_provider VARCHAR(20) NOT NULL DEFAULT 'local'
+        CHECK (auth_provider IN ('local', 'google')),
+    google_sub VARCHAR(255) UNIQUE,
+    avatar_url TEXT,
     target_level VARCHAR(20) NOT NULL DEFAULT 'Mid'
         CHECK (target_level IN ('Junior', 'Mid', 'Senior')),
     created_at TIMESTAMPTZ DEFAULT NOW()

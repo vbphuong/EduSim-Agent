@@ -30,11 +30,11 @@ Người dùng cung cấp bộ tài liệu chuyên môn (ví dụ: System Design
 - **Multi-Agent Orchestration (`LangGraph`):** Kết nối MCP Server với vai trò Client, điều phối 3 Agent (`Content Agent`, `Simulator Agent`, `Evaluator Agent`) kèm State Memory, Human-in-the-loop và Guardrails.
 - **Model Fine-tuning:** Tạo Synthetic Dataset và fine-tune QLoRA (`Qwen2.5-7B-Instruct` hoặc `Llama-3.1-8B-Instruct`) trên GPU miễn phí (Colab/Kaggle) cho Evaluator Agent.
 - **Evaluation & Observability:** Tích hợp Langfuse (tracing/latency/cost), RAGAS (đánh giá RAG), và DeepEval / LLM-as-a-Judge (benchmark so sánh Base Model vs. Prompted API vs. Fine-tuned Model).
-- **Prototype & DevOps:** Backend FastAPI (streaming), giao diện Streamlit, Unit Tests (`Pytest`), và đóng gói `Docker Compose`.
+- **Prototype & DevOps:** Backend `FastAPI` (REST + streaming + JWT/Google OAuth2), Frontend `Next.js` (App Router + React.js: landing pages `Home`, `About`, `Contact` + authenticated Simulation Studio, History & Adaptive Drills), Unit Tests (`Pytest`), và đóng gói `Docker Compose`.
 
 ### 2.2. Ngoài phạm vi (Out-of-Scope)
 - Không làm nền tảng đa lĩnh vực cùng lúc (tránh loãng dữ liệu và khó chấm điểm).
-- Không xây dựng hệ thống quản lý người dùng phức tạp (OAuth, phân quyền doanh nghiệp, thanh toán).
+- Không xây dựng hệ thống phân quyền doanh nghiệp phức tạp (RBAC multi-tenant, thanh toán/billing).
 - Không huấn luyện mô hình từ đầu (pre-training) hay xử lý âm thanh/video thời gian thực (Voice/Avatar).
 
 ### 2.3. Kiến trúc & Tech Stack
@@ -44,7 +44,7 @@ Người dùng cung cấp bộ tài liệu chuyên môn (ví dụ: System Design
 | **Custom MCP Server** | Chuẩn hóa giao tiếp dữ liệu, công cụ và prompt | Python `mcp` (`FastMCP`) |
 | **Multi-Agent Core** | Điều phối luồng mô phỏng & gọi MCP Tools | `LangGraph`, `langchain-mcp-adapters`, `Pydantic` |
 | **Fine-tuning & Eval** | Tinh chỉnh Evaluator Agent & đo lường định lượng | `Unsloth` / `PEFT` / `TRL`, `RAGAS`, `DeepEval`, `Langfuse` |
-| **App & Ops** | API streaming, UI demo và đóng gói | `FastAPI`, `Streamlit`, `Pytest`, `Docker Compose` |
+| **App & Ops** | API streaming, Auth, Landing/Studio UI và đóng gói | `FastAPI`, `Next.js`, `React.js`, `Pytest`, `Docker Compose` |
 
 ### 2.4. Cấu trúc thư mục
 ```text
@@ -127,14 +127,18 @@ edusim-agent/
   - Dùng **DeepEval / LLM-as-a-Judge** benchmark so sánh 3 cấu hình Evaluator: *Base Model 7B* vs. *Prompted API Model* vs. *Fine-tuned Model 7B*.
 - **Đầu ra:** Bảng báo cáo benchmark định lượng (Accuracy/MAE, Hallucination rate, Latency, Cost).
 
-### Phase 6: Đóng gói Prototype, Testing & Portfolio
+### Phase 6: Đóng gói Full-Stack Web App, Testing & Portfolio
 - **Data sử dụng:** Toàn bộ hệ thống đã hoàn thiện.
 - **Công việc chính:**
-  - Dựng backend **FastAPI** (hỗ trợ streaming) và giao diện **Streamlit** (chia 2 cột: khung chat mô phỏng & bảng theo dõi Rubric/MCP Tool calls).
-  - Viết unit test bằng `Pytest` cho ETL Pipeline và MCP Tools.
+  - Mở rộng bảng `users` trong PostgreSQL hỗ trợ đăng nhập **Google OAuth (`GOOGLE_CLIENT_ID`)** và tài khoản local (`email` + `password`).
+  - Dựng backend **FastAPI** (`app/`): xác thực JWT/Google ID token, endpoints scenarios/sessions/chat/evaluate/history/drills/images và streaming hội thoại.
+  - Dựng frontend **Next.js (App Router) + React.js** (`frontend/`):
+    - Các trang công khai: **Home (`/`)**, **About (`/about`)**, **Contact (`/contact`)**, **Login/Register (`/login`)**.
+    - Khu vực yêu cầu đăng nhập: **Simulation Studio (`/studio`)** chia 2 cột (khung chat mô phỏng & bảng theo dõi Rubric/MCP Tool calls/ảnh sơ đồ), **History (`/history`)**, và **Adaptive Drills (`/drills`)**.
+  - Viết unit test bằng `Pytest` cho ETL, Guardrails, MCP Helpers và FastAPI auth/endpoints.
   - Đóng gói bằng `Docker Compose`.
-  - Vẽ sơ đồ kiến trúc, hoàn thiện `README.md` kèm bảng kết quả benchmark và quay video demo 2 phút.
-- **Đầu ra:** Repo GitHub hoàn chỉnh, chạy được bằng `docker-compose up`, sẵn sàng đưa vào CV.
+  - Hoàn thiện `README.md` kèm bảng kết quả benchmark.
+- **Đầu ra:** Repo GitHub hoàn chỉnh, chạy được bằng `docker-compose up`, có xác thực Gmail/tài khoản, sẵn sàng đưa vào CV.
 
 ---
 
